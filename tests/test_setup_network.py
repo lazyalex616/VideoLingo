@@ -43,7 +43,7 @@ def test_auto_takes_the_faster_source(monkeypatch, pypi, mirror, expected):
 
 
 def test_a_fast_official_source_is_used_without_testing_mirrors(monkeypatch):
-    downloads = _network(monkeypatch, Tsinghua=FAST, Nanjing_University=FAST)
+    downloads = _network(monkeypatch, torch=(0.05, 100e6), Tsinghua=FAST, Nanjing_University=FAST)
     assert network.choose_sources("auto", "cu128", "2.8.0") == Sources()
     assert sorted(downloads) == sorted([network.PYPI, network.TORCH_INDEX + "/cu128"])
 
