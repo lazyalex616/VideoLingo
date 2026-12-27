@@ -19,6 +19,12 @@ installer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(installer)
 
 
+@pytest.fixture(autouse=True)
+def without_uv(monkeypatch):
+    """The commands are compared in pip's form; test_setup_network.py covers the ones of uv."""
+    monkeypatch.setattr(installer.package_manager, 'find_uv', lambda: None)
+
+
 @pytest.mark.parametrize('cuda,tag', [((13, 4),'cu128'), ((12, 8),'cu128'), ((12, 6),'cu126'), (None,'cu126')])
 def test_cuda_index(monkeypatch, cuda, tag):
     monkeypatch.setattr(installer, 'detect_cuda_version_from_smi', lambda: cuda)
@@ -112,7 +118,7 @@ def test_install_state_records_only_successful_setup(tmp_path, monkeypatch, heal
     for name in ('choose_package_sources', 'install_bootstrap', 'install_torch',
                  'install_base_requirements', 'install_project_metadata',
                  'install_linux_noto_fonts', 'print_asr_summary', 'print_storage_report'):
-        monkeypatch.setattr(installer, name, lambda *args, **kwargs: None)
+        monkeypatch.setattr(installer, name, lambda *args, **kwargs: Sources())
     monkeypatch.setattr(installer, 'prepare_ffmpeg', lambda: True)
     monkeypatch.setattr(installer, 'health_check', lambda **kwargs: health_status)
 
@@ -634,6 +640,7 @@ def test_setup_recreation_confirmation(monkeypatch, tmp_path, yes):
     monkeypatch.setattr(setup.shutil, 'rmtree', lambda path, **kw: removed.append(path))
     monkeypatch.setattr(setup, 'run', lambda cmd, **kw: commands.append(cmd))
     monkeypatch.setattr(setup, 'ensure_pip', lambda python: commands.append('pip'))
+    monkeypatch.setattr(setup, 'find_uv', lambda: 'uv')
     def answer(prompt):
         assert not yes, '--yes must not prompt'
         prompts.append(prompt)
@@ -669,6 +676,7 @@ def test_setup_adds_missing_pip_without_pypi(monkeypatch, has_pip, has_ensurepip
         return subprocess.CompletedProcess(cmd, 0)
 
     monkeypatch.setattr(setup.subprocess, 'run', run)
+    monkeypatch.setattr(setup, 'find_uv', lambda: 'uv')
     setup.ensure_pip(Path('/example/bin/python'))
     assert used == expected
 
