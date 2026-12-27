@@ -83,7 +83,9 @@ def measure_latency(url: str) -> float:
     for _ in range(LATENCY_TRIES):
         start = time.monotonic()
         try:
-            with urllib.request.urlopen(url, timeout=5) as response:
+            # Some mirrors refuse the default name of Python's HTTP client.
+            request = urllib.request.Request(url, headers={"User-Agent": "VideoLingo"})
+            with urllib.request.urlopen(request, timeout=5) as response:
                 response.read(1)
         except (OSError, ValueError):
             if best == float("inf"):

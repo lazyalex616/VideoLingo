@@ -57,7 +57,8 @@ def warn(message: str) -> None:
 
 def run(cmd: list[str], retries: int = 0, env: dict[str, str] | None = None) -> None:
     for attempt in range(retries + 1):
-        print("  > " + " ".join(str(x) for x in cmd), flush=True)
+        text = " ".join(str(x) for x in cmd)
+        print("  > " + (text if len(text) < 400 else text[:400] + " ..."), flush=True)
         proc = subprocess.run(cmd, cwd=ROOT, env=env)
         if proc.returncode == 0:
             return
