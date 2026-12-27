@@ -246,7 +246,6 @@
     "Model: {model}": "模型：{model}",
     "Aligner: {model}": "對齊模型：{model}",
     "(empty) Models download here on first use. To share models that another tool already downloaded, set HF_HOME to that tool's cache folder.": "（空）首次使用時模型會下載到這裡。要共用其他工具已下載的模型，請把 HF_HOME 設為該工具的快取資料夾。",
-    "managed copy inside this environment": "此環境內建的版本",
     "ERROR: {error}": "錯誤：{error}",
     "This step failed and was skipped: {error}": "這一步失敗，已跳過：{error}",
     "Kept, because other packages need them: {packages}": "其他套件還需要，保留：{packages}",
@@ -283,5 +282,8 @@
     "BFSU": "北京外國語大學",
     "Peking University": "北京大學",
     "Shanghai Jiao Tong University": "上海交通大學",
-    "Nanjing University": "南京大學"
+    "Nanjing University": "南京大學",
+    "Using the source of the last installation: {source}": "沿用上次安裝的來源：{source}",
+    "Downloading {url}": "正在下載 {url}",
+    "This source failed: {error}": "這個下載來源失敗：{error}"
 }

@@ -246,7 +246,6 @@
     "Model: {model}": "Модель: {model}",
     "Aligner: {model}": "Модель выравнивания: {model}",
     "(empty) Models download here on first use. To share models that another tool already downloaded, set HF_HOME to that tool's cache folder.": "(пусто) Модели загружаются сюда при первом использовании. Чтобы использовать модели, уже загруженные другой программой, укажите в HF_HOME папку её кэша.",
-    "managed copy inside this environment": "собственная копия этой среды",
     "ERROR: {error}": "ОШИБКА: {error}",
     "This step failed and was skipped: {error}": "Этот шаг не удался и был пропущен: {error}",
     "Kept, because other packages need them: {packages}": "Оставлены, так как нужны другим пакетам: {packages}",
@@ -283,5 +282,8 @@
     "BFSU": "BFSU",
     "Peking University": "Пекинский университет",
     "Shanghai Jiao Tong University": "Шанхайский университет Цзяо Тун",
-    "Nanjing University": "Нанкинский университет"
+    "Nanjing University": "Нанкинский университет",
+    "Using the source of the last installation: {source}": "Используется источник прошлой установки: {source}",
+    "Downloading {url}": "Загрузка {url}",
+    "This source failed: {error}": "Этот источник не сработал: {error}"
 }

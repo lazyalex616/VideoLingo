@@ -29,7 +29,7 @@ def update_ytdlp():
         if checked.exists() and time.time() - checked.stat().st_mtime < 24 * 3600:
             from yt_dlp import YoutubeDL
             return YoutubeDL
-        package_manager.install(["yt-dlp"], upgrade=True, index=package_manager.saved_index())
+        package_manager.install(["yt-dlp"], upgrade=True, index=package_manager.load_sources().get("PyPI"))
         checked.touch()
         if 'yt_dlp' in sys.modules:
             del sys.modules['yt_dlp']

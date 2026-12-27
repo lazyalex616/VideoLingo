@@ -47,10 +47,13 @@ SAMPLE_BYTES = 64 * 1024 ** 2
 TIMEOUT_SECONDS = 10
 # Only the mirrors that answer first are worth a download test.
 CANDIDATES = 3
-# An official source this fast is used without testing the mirrors.
-FAST_ENOUGH_SECONDS = 180
+# An official source this fast is used without testing the mirrors. Strict, because from mainland China
+# it often keeps its first speed only for some seconds.
+FAST_ENOUGH_SECONDS = 60
 # Otherwise a mirror has to save at least this share of the time.
 MIN_SAVING = 0.2
+# Slower than this (seconds), the source of the last installation is tested again.
+REMEMBERED_LATENCY = 2
 
 
 class Source(NamedTuple):
@@ -222,12 +225,14 @@ def source_groups(torch_tag: str | None, torch_version: str, custom_index: bool)
     return groups
 
 
-def choose_sources(mode: str, torch_tag: str | None, torch_version: str, custom_index: bool = False) -> Sources:
+def choose_sources(mode: str, torch_tag: str | None, torch_version: str, custom_index: bool = False,
+                   remembered: dict[str, str | None] | None = None) -> Sources:
     """Pick the package sources for one install.
 
     mode: "direct" uses the official sources, "mirror" the fastest mirrors, "auto" takes the
     recommendation, "ask" lets a user at a terminal confirm it. torch_tag is None when PyTorch comes
     from PyPI (macOS) or is already installed. custom_index: the user configured an index, which is kept.
+    remembered: sources of the last installation, used again without a test while they answer.
     """
     if custom_index and mode != "direct":
         print("  " + t("You have configured your own package index; keeping it."))
@@ -235,6 +240,20 @@ def choose_sources(mode: str, torch_tag: str | None, torch_version: str, custom_
     if mode == "direct" or not groups:
         return Sources()
 
+    urls = {}
+    if mode in ("auto", "ask"):
+        for label, url in (remembered or {}).items():
+            source = next((source for source in groups.get(label, []) if source.url == (url or groups[label][0].url)), None)
+            if source and measure_latency(f"{source.index}/{source.package.partition('==')[0]}/") < REMEMBERED_LATENCY:
+                print("  " + t("Using the source of the last installation: {source}").format(source=f"{label}: {t(source.name)}"))
+                urls[label] = url
+                del groups[label]
+    if groups:
+        urls.update(compare_sources(mode, groups))
+    return Sources(urls.get("PyPI"), urls.get("PyTorch"))
+
+
+def compare_sources(mode: str, groups: dict[str, list[Source]]) -> dict[str, str | None]:
     print("  " + t("Testing latency and download speed..."), flush=True)
     if mode == "mirror":
         # Without the official source the closest mirrors are always compared.
@@ -260,5 +279,4 @@ def choose_sources(mode: str, torch_tag: str | None, torch_version: str, custom_
         if mode == "ask" and sys.stdin and sys.stdin.isatty():
             choices = [chosen, *(choice for choice in (official, mirrors) if choice != chosen)]
             chosen = choices[ask([text(choice) for choice in choices])]
-    urls = {label: source.url for label, source in chosen.items() if source != official[label]}
-    return Sources(urls.get("PyPI"), urls.get("PyTorch"))
+    return {label: None if source == official[label] else source.url for label, source in chosen.items()}

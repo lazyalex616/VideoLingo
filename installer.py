@@ -36,6 +36,7 @@ import time
 from pathlib import Path
 
 import package_manager
+from ffmpeg_download import ffmpeg_folder
 from network_check import TORCH_INDEX, Sources, choose_sources
 from runtime_libraries import configure_ffmpeg, configure_utf8_console, validate_ffmpeg
 from translations.translations import system_translate as t
@@ -122,11 +123,10 @@ def load_state() -> dict:
         return {}
 
 
-def save_state(index: str | None = None) -> None:
+def save_state() -> None:
     data = {
         "requirements_hash": requirements_hash(),
         "packages": sorted(needed_packages()),
-        "package_index": index,
         "python": sys.version.split()[0],
         "torch": package_version("torch"),
         "torchaudio": package_version("torchaudio"),
@@ -360,8 +360,12 @@ def choose_package_sources(args: argparse.Namespace) -> Sources:
         return Sources()
     needs_torch = args.force or not torch_ready(args.torch_backend)
     index = torch_index(args.torch_backend) if needs_torch else None
-    return choose_sources(mode, index and index.rpartition("/")[2], torch_versions()["torch"],
-                          package_manager.has_custom_index())
+    custom = package_manager.has_custom_index()
+    sources = choose_sources(mode, index and index.rpartition("/")[2], torch_versions()["torch"], custom,
+                             package_manager.load_sources())
+    # Only what was chosen here: an installed PyTorch or the user's own index says nothing about the network.
+    package_manager.save_sources({**({} if custom else {"PyPI": sources.pypi}), **({"PyTorch": sources.torch} if index else {})})
+    return sources
 
 
 def install_bootstrap(index: str | None = None) -> None:
@@ -648,7 +652,7 @@ def print_storage_report() -> None:
         pass
     try:
         override = os.environ.get("VIDEOLINGO_FFMPEG_DIR")
-        print("  FFmpeg: " + (f"{override} (VIDEOLINGO_FFMPEG_DIR)" if override else t("managed copy inside this environment")))
+        print("  FFmpeg: " + (f"{override} (VIDEOLINGO_FFMPEG_DIR)" if override else str(ffmpeg_folder())))
     except Exception as exc:  # informational only; must not block post-install auto-start
         print(f"  FFmpeg: {exc}")
 
@@ -681,7 +685,7 @@ def install_all(args: argparse.Namespace) -> int:
     if not ffmpeg_ok or status != 0:
         return 1
     remove_dropped_packages()
-    save_state(sources.pypi)
+    save_state()
     print_asr_summary()
     print_storage_report()
     return launch_streamlit() if args.launch else 0

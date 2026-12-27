@@ -135,10 +135,13 @@ def test_installed_torch_is_not_tested_for_a_source(monkeypatch, flags, mode, re
     monkeypatch.setattr(installer, 'torch_ready', lambda backend: ready)
     monkeypatch.setattr(installer, 'torch_index', lambda backend: installer.TORCH_INDEX + '/cu128')
     monkeypatch.setattr(installer.package_manager, 'has_custom_index', lambda: False)
-    calls, sources = [], Sources('https://mirror.example/simple', None)
+    calls, saved, sources = [], [], Sources('https://mirror.example/simple', None)
     monkeypatch.setattr(installer, 'choose_sources', lambda *args: calls.append(args) or sources)
+    monkeypatch.setattr(installer.package_manager, 'load_sources', lambda: {'PyPI': None})
+    monkeypatch.setattr(installer.package_manager, 'save_sources', saved.append)
     assert installer.choose_package_sources(installer.build_parser().parse_args(flags)) is sources
-    assert calls == [(mode, None if ready else 'cu128', '2.8.0', False)]
+    assert calls == [(mode, None if ready else 'cu128', '2.8.0', False, {'PyPI': None})]
+    assert saved == [{'PyPI': sources.pypi} if ready else {'PyPI': sources.pypi, 'PyTorch': None}]
 
 
 def test_official_sources_are_the_default(monkeypatch):
@@ -208,7 +211,7 @@ def test_storage_report_explains_empty_cache(tmp_path, monkeypatch, capsys):
     monkeypatch.delenv('VIDEOLINGO_FFMPEG_DIR', raising=False)
     installer.print_storage_report()
     out = capsys.readouterr().out
-    assert 'set HF_HOME' in out and 'managed copy' in out
+    assert 'set HF_HOME' in out and str(installer.ffmpeg_folder()) in out
     assert not (tmp_path / 'missing').exists()
 
 

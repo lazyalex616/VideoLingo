@@ -246,7 +246,6 @@
     "Model: {model}": "モデル: {model}",
     "Aligner: {model}": "アライメントモデル: {model}",
     "(empty) Models download here on first use. To share models that another tool already downloaded, set HF_HOME to that tool's cache folder.": "（空）モデルは初回使用時にここへダウンロードされます。他のツールがダウンロード済みのモデルを共有するには、HF_HOME をそのツールのキャッシュフォルダーに設定してください。",
-    "managed copy inside this environment": "この環境に含まれるもの",
     "ERROR: {error}": "エラー: {error}",
     "This step failed and was skipped: {error}": "この手順は失敗したためスキップしました: {error}",
     "Kept, because other packages need them: {packages}": "他のパッケージが必要とするため残します: {packages}",
@@ -283,5 +282,8 @@
     "BFSU": "北京外国語大学",
     "Peking University": "北京大学",
     "Shanghai Jiao Tong University": "上海交通大学",
-    "Nanjing University": "南京大学"
+    "Nanjing University": "南京大学",
+    "Using the source of the last installation: {source}": "前回のインストール時のダウンロード元を使用します: {source}",
+    "Downloading {url}": "ダウンロードしています: {url}",
+    "This source failed: {error}": "このダウンロード元は失敗しました: {error}"
 }

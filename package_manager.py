@@ -13,21 +13,48 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from translations.translations import system_translate as t
 
 
 STATE_FILE = Path(sys.prefix) / ".videolingo-install.json"
+SOURCES_DAYS = 90  # then the network is tested again
 
 
-def saved_index() -> str | None:
-    """The PyPI mirror chosen when this environment was installed, for later updates."""
+def cache_folder() -> Path:
+    """What VideoLingo keeps once per computer instead of once per folder."""
+    if sys.platform == "win32":
+        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Caches"
+    else:
+        base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    return base / "VideoLingo"
+
+
+def load_sources() -> dict[str, str | None]:
+    """{"PyPI": url, "PyTorch": url} of the last installation on this computer; None is the official source.
+
+    uv caches packages per source, so staying with a source is what makes the next installation fast.
+    """
     try:
-        return json.loads(STATE_FILE.read_text(encoding="utf-8")).get("package_index")
-    except (OSError, ValueError, AttributeError):
-        return None
+        file = cache_folder() / "sources.json"
+        if time.time() - file.stat().st_mtime < SOURCES_DAYS * 24 * 3600:
+            return dict(json.loads(file.read_text(encoding="utf-8")))
+    except (OSError, ValueError, TypeError):
+        pass
+    return {}
 
+
+def save_sources(sources: dict[str, str | None]) -> None:
+    try:
+        file = cache_folder() / "sources.json"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps({**load_sources(), **sources}, indent=2), encoding="utf-8")
+    except OSError:
+        pass  # only costs another test
 
 def find_uv() -> str | None:
     """uv on PATH, or where its installers put it before a new terminal knows about it."""

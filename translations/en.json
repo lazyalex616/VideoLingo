@@ -246,7 +246,6 @@
     "Model: {model}": "Model: {model}",
     "Aligner: {model}": "Aligner: {model}",
     "(empty) Models download here on first use. To share models that another tool already downloaded, set HF_HOME to that tool's cache folder.": "(empty) Models download here on first use. To share models that another tool already downloaded, set HF_HOME to that tool's cache folder.",
-    "managed copy inside this environment": "managed copy inside this environment",
     "ERROR: {error}": "ERROR: {error}",
     "This step failed and was skipped: {error}": "This step failed and was skipped: {error}",
     "Kept, because other packages need them: {packages}": "Kept, because other packages need them: {packages}",
@@ -283,5 +282,8 @@
     "BFSU": "BFSU",
     "Peking University": "Peking University",
     "Shanghai Jiao Tong University": "Shanghai Jiao Tong University",
-    "Nanjing University": "Nanjing University"
+    "Nanjing University": "Nanjing University",
+    "Using the source of the last installation: {source}": "Using the source of the last installation: {source}",
+    "Downloading {url}": "Downloading {url}",
+    "This source failed: {error}": "This source failed: {error}"
 }

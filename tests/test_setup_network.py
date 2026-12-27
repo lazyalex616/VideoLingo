@@ -94,6 +94,30 @@ def test_direct_mode_and_a_custom_index_are_not_tested(monkeypatch):
     assert all(index.endswith("/cpu") for index in downloads)
 
 
+@pytest.mark.parametrize("latency,used_again", [(0.1, True), (5.0, False), (float("inf"), False)])
+def test_the_last_source_is_used_again_while_it_answers(monkeypatch, latency, used_again):
+    bfsu = network.PYPI_MIRRORS["BFSU"]
+    downloads = _network(monkeypatch, Tsinghua=FAST, BFSU=(latency, 50e6), pypi=SLOW)
+    remembered = {"PyPI": bfsu, "PyTorch": None}
+    sources = network.choose_sources("ask", "cu128", "2.8.0", remembered=remembered)
+    assert sources == Sources(bfsu if used_again else TSINGHUA, None)
+    assert bool(downloads) is not used_again
+    downloads.clear()
+    network.choose_sources("mirror", None, "2.8.0", remembered=remembered)
+    assert downloads  # an explicit choice is not replaced
+
+
+def test_sources_are_remembered_per_computer(monkeypatch, tmp_path):
+    import os
+    monkeypatch.setattr(package_manager, "cache_folder", lambda: tmp_path / "VideoLingo")
+    assert package_manager.load_sources() == {}
+    package_manager.save_sources({"PyPI": TSINGHUA, "PyTorch": None})
+    package_manager.save_sources({"PyPI": None})
+    assert package_manager.load_sources() == {"PyPI": None, "PyTorch": None}
+    os.utime(tmp_path / "VideoLingo" / "sources.json", (0, 0))
+    assert package_manager.load_sources() == {}
+
+
 def test_table_columns_line_up_with_wide_characters(capsys):
     network.print_table([["PyPI", "延迟"], ["清华大学", "50 ms"]])
     border, header, _, row, _ = capsys.readouterr().out.splitlines()
@@ -184,7 +208,7 @@ def test_yt_dlp_is_updated_at_most_once_a_day(monkeypatch, tmp_path):
 
     calls = []
     monkeypatch.setattr(module.sys, "prefix", str(tmp_path))
-    monkeypatch.setattr(module.package_manager, "saved_index", lambda: "https://mirror.example/simple")
+    monkeypatch.setattr(module.package_manager, "load_sources", lambda: {"PyPI": "https://mirror.example/simple"})
     monkeypatch.setattr(module.package_manager, "install", lambda *a, **k: calls.append((a, k)))
     module.update_ytdlp()
     module.update_ytdlp()
